@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoVane Imports — Tienda y Probador Virtual IA</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,500,0,0" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'light-primary': '#7F0D43',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#9E2A5B',
+            'light-secondary': '#1D1B1D',
+            'light-on-secondary': '#FFFFFF',
+            'light-surface': '#F9F9F9',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F3F3F4',
+            'light-surface-container': '#EEEEEE',
+            'light-surface-container-high': '#E8E8E8',
+            'light-on-surface': '#1A1C1C',
+            'light-surface-variant': '#F9DBE2',
+            'light-on-surface-variant': '#564147',
+            'light-outline': '#897177',
+            'light-outline-variant': '#DCBFC6',
+            'light-inverse-surface': '#1D1B1D',
+            'light-inverse-on-surface': '#F0F1F1',
+            'light-inverse-primary': '#FFB1C8',
+          },
+          fontFamily: {
+            headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+            title: ['"Plus Jakarta Sans"', 'sans-serif'],
+            body: ['Inter', 'sans-serif'],
+            label: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <!-- ==================== VISTA 1: CATÁLOGO DE PRENDAS ==================== -->
+  <div id="view-catalog" class="min-h-screen flex flex-col bg-light-surface">
+
+    <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant/40">
+      <div class="max-w-7xl mx-auto px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <!-- Logo oficial GoVane Imports (logo.jpg) -->
+        <div class="flex items-center gap-3.5 shrink-0">
+          <div class="w-14 h-14 rounded-2xl bg-white border border-light-outline-variant/40 shadow-sm overflow-hidden flex items-center justify-center p-0.5">
+            <img src="logo.jpg" alt="Logo GoVane Imports" class="w-full h-full object-contain">
+          </div>
+          <div>
+            <span class="font-headline text-xl font-extrabold text-light-on-surface block leading-none">GoVane Imports</span>
+            <span class="font-label text-xs text-light-on-surface-variant">Ropa Importada USA • Probador Virtual IA</span>
+          </div>
+        </div>
+
+        <form role="search" onsubmit="return false;" class="w-full md:max-w-md flex items-center gap-2 px-4 py-2 rounded-xl bg-light-surface-container-lowest shadow-sm border border-light-outline-variant/30 focus-within:ring-2 focus-within:ring-light-primary">
+          <span class="material-symbols-outlined text-[20px] text-light-outline">search</span>
+          <input id="search-desktop" type="search" aria-label="Buscar prenda" placeholder="Buscar jersey dama, caballero, Tamiami..." class="w-full bg-transparent border-0 p-0 text-sm text-light-on-surface placeholder:text-light-outline focus:ring-0">
+        </form>
+
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button type="button" id="open-camera-header" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-light-primary text-light-on-primary shadow-sm hover:bg-light-primary-container transition-colors font-semibold text-sm">
+            <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+            <span>Abrir probador IA</span>
+          </button>
+
+          <button type="button" aria-label="Ver carrito" class="open-cart-drawer-btn relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-low hover:bg-light-surface-container-high text-light-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+            <span class="cart-badge-sync absolute -top-0.5 -right-0.5 min-w-[20px] h-[20px] px-1 rounded-full bg-light-primary text-light-on-primary font-mono text-xs font-bold flex items-center justify-center">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-6 pb-3 flex items-center justify-between gap-4">
+        <nav aria-label="Categorías de prendas" class="flex items-center gap-2 overflow-x-auto">
+          <button type="button" data-filter="todas" aria-pressed="true" class="filter-chip shrink-0 px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary text-xs font-bold shadow-sm transition-colors">Todas</button>
+          <button type="button" data-filter="dama" aria-pressed="false" class="filter-chip shrink-0 px-4 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant text-xs font-bold hover:bg-light-surface-container-high transition-colors">Dama</button>
+          <button type="button" data-filter="caballero" aria-pressed="false" class="filter-chip shrink-0 px-4 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant text-xs font-bold hover:bg-light-surface-container-high transition-colors">Caballero</button>
+          <button type="button" data-filter="mangalarga" aria-pressed="false" class="filter-chip shrink-0 px-4 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant text-xs font-bold hover:bg-light-surface-container-high transition-colors">Manga Larga</button>
+        </nav>
+        <span id="results-count-desktop" class="font-mono text-xs text-light-on-surface-variant shrink-0">6 prendas</span>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-10 flex flex-col gap-8">
+      <section class="flex flex-col gap-1 max-w-2xl">
+        <h1 class="font-headline text-3xl sm:text-4xl font-extrabold text-light-on-surface">Catálogo de prendas importadas</h1>
+        <p class="text-base text-light-on-surface-variant">Pruébate las prendas con nuestra cámara IA, elige talla y cantidad (hasta 10 unidades) y finaliza tu compra por WhatsApp.</p>
+      </section>
+
+      <section aria-label="Prendas disponibles" id="catalog-grid-desktop" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+
+        <!-- 1. Columbia Jersey Dama Rosado -->
+        <article data-category="dama mangalarga" data-title="columbia jersey dama rosado" data-garment-name="Columbia Jersey Dama Rosado" data-garment-price="180000" data-garment-img="jerseyrosadadama.png" class="product-card rounded-2xl bg-light-surface-container-lowest shadow-sm border border-light-outline-variant/20 overflow-hidden flex flex-col justify-between">
+          <div class="aspect-[3/4] bg-light-surface-container-low relative overflow-hidden flex items-center justify-center p-2">
+            <img src="jerseyrosadadama.png" alt="Columbia Jersey Dama Rosado" class="w-full h-full object-contain">
+          </div>
+          <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+            <header class="flex items-start justify-between gap-2">
+              <h2 class="font-title text-base font-bold text-light-on-surface">Columbia Jersey Dama Rosado</h2>
+              <p class="font-mono text-sm font-semibold text-light-primary shrink-0">$180.000</p>
+            </header>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">S</button>
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-xs">M</button>
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">L</button>
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">XL</button>
+              </div>
+              <div class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant/40 px-1 py-0.5">
+                <button type="button" class="card-qty-minus w-6 h-6 rounded-full hover:bg-white text-xs font-bold">-</button>
+                <span class="card-qty-val px-2 font-mono text-xs font-bold">1</span>
+                <button type="button" class="card-qty-plus w-6 h-6 rounded-full hover:bg-white text-xs font-bold">+</button>
+              </div>
+            </div>
+            <footer class="flex items-center gap-2 pt-1">
+              <button type="button" class="try-btn flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors text-sm font-semibold">
+                <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+                <span>Probar con IA</span>
+              </button>
+              <button type="button" aria-label="Agregar al carrito" class="add-cart-btn inline-flex items-center justify-center w-11 h-10 rounded-xl bg-light-surface-container-low text-light-primary hover:bg-light-surface-container-high transition-colors">
+                <span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
+              </button>
+            </footer>
+          </div>
+        </article>
+
+        <!-- 2. Columbia Jersey Dama Blanco -->
+        <article data-category="dama mangalarga" data-title="columbia jersey dama blanco" data-garment-name="Columbia Jersey Dama Blanco" data-garment-price="180000" data-garment-img="jerseyblancadama.png" class="product-card rounded-2xl bg-light-surface-container-lowest shadow-sm border border-light-outline-variant/20 overflow-hidden flex flex-col justify-between">
+          <div class="aspect-[3/4] bg-light-surface-container-low relative overflow-hidden flex items-center justify-center p-2">
+            <img src="jerseyblancadama.png" alt="Columbia Jersey Dama Blanco" class="w-full h-full object-contain">
+          </div>
+          <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+            <header class="flex items-start justify-between gap-2">
+              <h2 class="font-title text-base font-bold text-light-on-surface">Columbia Jersey Dama Blanco</h2>
+              <p class="font-mono text-sm font-semibold text-light-primary shrink-0">$180.000</p>
+            </header>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">S</button>
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-xs">M</button>
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">L</button>
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">XL</button>
+              </div>
+              <div class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant/40 px-1 py-0.5">
+                <button type="button" class="card-qty-minus w-6 h-6 rounded-full hover:bg-white text-xs font-bold">-</button>
+                <span class="card-qty-val px-2 font-mono text-xs font-bold">1</span>
+                <button type="button" class="card-qty-plus w-6 h-6 rounded-full hover:bg-white text-xs font-bold">+</button>
+              </div>
+            </div>
+            <footer class="flex items-center gap-2 pt-1">
+              <button type="button" class="try-btn flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors text-sm font-semibold">
+                <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+                <span>Probar con IA</span>
+              </button>
+              <button type="button" aria-label="Agregar al carrito" class="add-cart-btn inline-flex items-center justify-center w-11 h-10 rounded-xl bg-light-surface-container-low text-light-primary hover:bg-light-surface-container-high transition-colors">
+                <span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
+              </button>
+            </footer>
+          </div>
+        </article>
+
+        <!-- 3. Columbia Tamiami II Dama Blanca -->
+        <article data-category="dama mangalarga" data-title="columbia tamiami ii dama blanca manga larga" data-garment-name="Columbia Tamiami II Dama Blanca" data-garment-price="250500" data-garment-img="tamiamilargadamablanca.png" class="product-card rounded-2xl bg-light-surface-container-lowest shadow-sm border border-light-outline-variant/20 overflow-hidden flex flex-col justify-between">
+          <div class="aspect-[3/4] bg-light-surface-container-low relative overflow-hidden flex items-center justify-center p-2">
+            <img src="tamiamilargadamablanca.png" alt="Columbia Tamiami II Dama Blanca" class="w-full h-full object-contain">
+          </div>
+          <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+            <header class="flex items-start justify-between gap-2">
+              <h2 class="font-title text-base font-bold text-light-on-surface">Columbia Tamiami II Dama Blanca</h2>
+              <p class="font-mono text-sm font-semibold text-light-primary shrink-0">$250.000</p>
+            </header>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">S</button>
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-xs">M</button>
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">L</button>
+              </div>
+              <div class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant/40 px-1 py-0.5">
+                <button type="button" class="card-qty-minus w-6 h-6 rounded-full hover:bg-white text-xs font-bold">-</button>
+                <span class="card-qty-val px-2 font-mono text-xs font-bold">1</span>
+                <button type="button" class="card-qty-plus w-6 h-6 rounded-full hover:bg-white text-xs font-bold">+</button>
+              </div>
+            </div>
+            <footer class="flex items-center gap-2 pt-1">
+              <button type="button" class="try-btn flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors text-sm font-semibold">
+                <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+                <span>Probar con IA</span>
+              </button>
+              <button type="button" aria-label="Agregar al carrito" class="add-cart-btn inline-flex items-center justify-center w-11 h-10 rounded-xl bg-light-surface-container-low text-light-primary hover:bg-light-surface-container-high transition-colors">
+                <span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
+              </button>
+            </footer>
+          </div>
+        </article>
+
+        <!-- 4. Columbia Jersey Caballero Celeste -->
+        <article data-category="caballero mangalarga" data-title="columbia jersey caballero celeste" data-garment-name="Columbia Jersey Caballero Celeste" data-garment-price="180000" data-garment-img="jerseycelestehombre.png" class="product-card rounded-2xl bg-light-surface-container-lowest shadow-sm border border-light-outline-variant/20 overflow-hidden flex flex-col justify-between">
+          <div class="aspect-[3/4] bg-light-surface-container-low relative overflow-hidden flex items-center justify-center p-2">
+            <img src="jerseycelestehombre.png" alt="Columbia Jersey Caballero Celeste" class="w-full h-full object-contain">
+          </div>
+          <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+            <header class="flex items-start justify-between gap-2">
+              <h2 class="font-title text-base font-bold text-light-on-surface">Columbia Jersey Caballero Celeste</h2>
+              <p class="font-mono text-sm font-semibold text-light-primary shrink-0">$180.000</p>
+            </header>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-xs">M</button>
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">L</button>
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">XL</button>
+              </div>
+              <div class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant/40 px-1 py-0.5">
+                <button type="button" class="card-qty-minus w-6 h-6 rounded-full hover:bg-white text-xs font-bold">-</button>
+                <span class="card-qty-val px-2 font-mono text-xs font-bold">1</span>
+                <button type="button" class="card-qty-plus w-6 h-6 rounded-full hover:bg-white text-xs font-bold">+</button>
+              </div>
+            </div>
+            <footer class="flex items-center gap-2 pt-1">
+              <button type="button" class="try-btn flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors text-sm font-semibold">
+                <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+                <span>Probar con IA</span>
+              </button>
+              <button type="button" aria-label="Agregar al carrito" class="add-cart-btn inline-flex items-center justify-center w-11 h-10 rounded-xl bg-light-surface-container-low text-light-primary hover:bg-light-surface-container-high transition-colors">
+                <span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
+              </button>
+            </footer>
+          </div>
+        </article>
+
+        <!-- 5. Columbia Jersey Caballero Negro -->
+        <article data-category="caballero mangalarga" data-title="columbia jersey caballero negro" data-garment-name="Columbia Jersey Caballero Negro" data-garment-price="180000" data-garment-img="jerseynegracaballero.png" class="product-card rounded-2xl bg-light-surface-container-lowest shadow-sm border border-light-outline-variant/20 overflow-hidden flex flex-col justify-between">
+          <div class="aspect-[3/4] bg-light-surface-container-low relative overflow-hidden flex items-center justify-center p-2">
+            <img src="jerseynegracaballero.png" alt="Columbia Jersey Caballero Negro" class="w-full h-full object-contain">
+          </div>
+          <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+            <header class="flex items-start justify-between gap-2">
+              <h2 class="font-title text-base font-bold text-light-on-surface">Columbia Jersey Caballero Negro</h2>
+              <p class="font-mono text-sm font-semibold text-light-primary shrink-0">$180.000</p>
+            </header>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">S</button>
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-xs">M</button>
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">L</button>
+              </div>
+              <div class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant/40 px-1 py-0.5">
+                <button type="button" class="card-qty-minus w-6 h-6 rounded-full hover:bg-white text-xs font-bold">-</button>
+                <span class="card-qty-val px-2 font-mono text-xs font-bold">1</span>
+                <button type="button" class="card-qty-plus w-6 h-6 rounded-full hover:bg-white text-xs font-bold">+</button>
+              </div>
+            </div>
+            <footer class="flex items-center gap-2 pt-1">
+              <button type="button" class="try-btn flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors text-sm font-semibold">
+                <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+                <span>Probar con IA</span>
+              </button>
+              <button type="button" aria-label="Agregar al carrito" class="add-cart-btn inline-flex items-center justify-center w-11 h-10 rounded-xl bg-light-surface-container-low text-light-primary hover:bg-light-surface-container-high transition-colors">
+                <span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
+              </button>
+            </footer>
+          </div>
+        </article>
+
+        <!-- 6. Columbia Tamiami II Caballero Verde Oliva ($270.000) -->
+        <article data-category="caballero mangalarga" data-title="columbia tamiami ii caballero verde oliva manga larga" data-garment-name="Columbia Tamiami II Caballero Verde Oliva" data-garment-price="270000" data-garment-img="tamiamilargacaballero.png" class="product-card rounded-2xl bg-light-surface-container-lowest shadow-sm border border-light-outline-variant/20 overflow-hidden flex flex-col justify-between">
+          <div class="aspect-[3/4] bg-light-surface-container-low relative overflow-hidden flex items-center justify-center p-2">
+            <img src="tamiamilargacaballero.png" alt="Columbia Tamiami II Caballero Verde Oliva" class="w-full h-full object-contain">
+          </div>
+          <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+            <header class="flex items-start justify-between gap-2">
+              <h2 class="font-title text-base font-bold text-light-on-surface">Columbia Tamiami II Caballero Verde Oliva</h2>
+              <p class="font-mono text-sm font-semibold text-light-primary shrink-0">$270.000</p>
+            </header>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1">
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-primary text-light-on-primary font-mono text-xs">M</button>
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">L</button>
+                <button type="button" class="size-btn px-2.5 py-1 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">XL</button>
+              </div>
+              <div class="inline-flex items-center rounded-full bg-light-surface-container-low border border-light-outline-variant/40 px-1 py-0.5">
+                <button type="button" class="card-qty-minus w-6 h-6 rounded-full hover:bg-white text-xs font-bold">-</button>
+                <span class="card-qty-val px-2 font-mono text-xs font-bold">1</span>
+                <button type="button" class="card-qty-plus w-6 h-6 rounded-full hover:bg-white text-xs font-bold">+</button>
+              </div>
+            </div>
+            <footer class="flex items-center gap-2 pt-1">
+              <button type="button" class="try-btn flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors text-sm font-semibold">
+                <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+                <span>Probar con IA</span>
+              </button>
+              <button type="button" aria-label="Agregar al carrito" class="add-cart-btn inline-flex items-center justify-center w-11 h-10 rounded-xl bg-light-surface-container-low text-light-primary hover:bg-light-surface-container-high transition-colors">
+                <span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
+              </button>
+            </footer>
+          </div>
+        </article>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== VISTA 2: PROBADOR VIRTUAL IA ==================== -->
+  <div id="view-tryon" class="hidden min-h-screen flex flex-col bg-light-surface">
+
+    <header class="sticky top-0 z-30 bg-light-surface/95 backdrop-blur border-b border-light-outline-variant/40">
+      <div class="max-w-7xl mx-auto px-6 py-3.5 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-white border border-light-outline-variant/40 shadow-sm overflow-hidden flex items-center justify-center p-0.5">
+            <img src="logo.jpg" alt="Logo GoVane Imports" class="w-full h-full object-contain">
+          </div>
+          <button id="back-to-catalog-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface hover:bg-light-surface-container-high transition-colors text-xs font-bold">
+            <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+            <span>Volver al catálogo</span>
+          </button>
+        </div>
+
+        <div class="hidden sm:block text-center">
+          <span class="font-headline text-lg font-extrabold text-light-on-surface block leading-none">GoVane Imports</span>
+          <span class="text-xs text-light-on-surface-variant">Probador Virtual con Inteligencia Artificial</span>
+        </div>
+
+        <button type="button" aria-label="Ver carrito" class="open-cart-drawer-btn relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-light-surface-container-low hover:bg-light-surface-container-high text-light-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+          <span class="cart-badge-sync absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-light-primary text-light-on-primary font-mono text-xs font-bold flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-7xl mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pb-20">
+
+      <!-- Cámara / Resultado IA -->
+      <section aria-label="Probador IA" class="lg:col-span-7 flex flex-col gap-4">
+        <div id="camera-stage-desktop" class="relative w-full aspect-[3/4] max-h-[760px] rounded-2xl overflow-hidden bg-neutral-900 shadow-md border border-light-outline-variant/30 flex items-center justify-center">
+
+          <div id="preview-feed-desktop" class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-light-surface-container-low to-light-surface-container p-6 text-center gap-4">
+            <img id="preview-garment-img" src="jerseyblancadama.png" alt="Prenda seleccionada" class="max-h-[420px] object-contain drop-shadow-md">
+            <p class="text-sm text-light-on-surface-variant max-w-md">1. Enciende tu cámara y encuádrate desde la cabeza hasta la cadera.<br>2. Haz clic en <strong>"Tomar foto y vestir con IA"</strong> para generar tu imagen HD.</p>
+          </div>
+
+          <video id="webcam-video-desktop" autoplay playsinline muted style="filter: brightness(1.06) contrast(0.98) saturate(1.08);" class="hidden w-full h-full object-cover scale-x-[-1]"></video>
+
+          <img id="ai-result-img" src="" alt="Resultado IA" class="hidden w-full h-full object-contain bg-neutral-900">
+
+          <div id="framing-guide" class="hidden pointer-events-none absolute inset-x-12 inset-y-8 border-2 border-emerald-400/70 rounded-xl flex items-end justify-center pb-3">
+            <span class="px-3 py-1 rounded-full bg-black/70 text-emerald-300 text-xs font-medium">Encuadra desde la cabeza hasta los muslos con brazos relajados</span>
+          </div>
+
+          <div id="ai-loading-overlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center text-white p-6 text-center gap-4 z-20">
+            <span id="countdown-number" class="hidden font-headline text-7xl font-extrabold text-emerald-400">2</span>
+            <div id="spinner-box" class="hidden flex flex-col items-center gap-3">
+              <div class="w-12 h-12 border-4 border-white/25 border-t-light-inverse-primary rounded-full animate-spin"></div>
+              <p class="font-headline text-lg font-bold">Vistiendo prenda en Alta Definición...</p>
+              <p class="text-xs text-white/75 max-w-xs">Aplicando nitidez facial, pliegues naturales y estampados Columbia PFG...</p>
+            </div>
+          </div>
+
+          <div class="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 z-10">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/80 text-white text-xs font-semibold">
+              <span class="material-symbols-outlined text-[16px] text-emerald-400">auto_fix_high</span>
+              <span id="pose-status-text">Motor IDM-VTON HD listo</span>
+            </span>
+
+            <button id="beauty-toggle-desktop" type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-variant text-light-on-surface-variant text-xs font-semibold shadow-sm">
+              <span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+              <span>Filtro estudio: ON</span>
+            </button>
+          </div>
+
+          <div class="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 z-10">
+            <button id="activate-cam-desktop" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/95 text-light-on-surface shadow-sm hover:bg-white text-xs font-bold">
+              <span class="material-symbols-outlined text-[18px] text-light-primary">videocam</span>
+              <span id="activate-cam-label">Activar cámara</span>
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button id="retry-cam-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-neutral-800 text-white shadow-md hover:bg-neutral-700 text-xs font-bold">
+                <span class="material-symbols-outlined text-[18px]">refresh</span>
+                <span>Volver a cámara</span>
+              </button>
+
+              <button id="download-ai-btn" type="button" class="hidden inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-emerald-600 text-white shadow-md hover:bg-emerald-500 text-xs font-bold">
+                <span class="material-symbols-outlined text-[18px]">download</span>
+                <span>Guardar foto</span>
+              </button>
+
+              <button id="capture-photo-desktop" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary shadow-md hover:bg-light-primary-container text-xs font-bold">
+                <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+                <span>Tomar foto y vestir con IA</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel derecho: Detalles, Cantidad (1-10) y Selector de las 6 prendas -->
+      <aside class="lg:col-span-5 flex flex-col gap-6">
+        <section class="rounded-2xl bg-light-surface-container-lowest p-6 shadow-sm border border-light-outline-variant/20 flex flex-col gap-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex flex-col gap-1">
+              <span class="self-start px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-on-surface-variant text-xs font-semibold">Generación fotorrealista IA</span>
+              <h1 id="active-name-desktop" class="font-headline text-2xl font-bold text-light-on-surface">Columbia Jersey Dama Blanco</h1>
+              <p id="active-price-desktop" class="font-mono text-xl font-bold text-light-primary">$180.000</p>
+            </div>
+            <img id="active-thumb-desktop" src="jerseyblancadama.png" alt="Prenda activa" class="w-16 h-20 object-contain bg-light-surface-container-low rounded-lg border border-light-outline-variant/40 shrink-0">
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-col gap-1.5">
+              <span class="text-xs font-bold text-light-on-surface-variant">Talla</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" class="tryon-size-btn px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">S</button>
+                <button type="button" class="tryon-size-btn px-3 py-1.5 rounded-full bg-light-primary text-light-on-primary font-mono text-xs">M</button>
+                <button type="button" class="tryon-size-btn px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">L</button>
+                <button type="button" class="tryon-size-btn px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-mono text-xs">XL</button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <span class="text-xs font-bold text-light-on-surface-variant">Cantidad (máx. 10)</span>
+              <div class="inline-flex items-center rounded-xl bg-light-surface-container-low border border-light-outline-variant/40 p-1">
+                <button type="button" id="tryon-qty-minus" class="w-8 h-8 rounded-lg hover:bg-white font-bold text-sm">-</button>
+                <span id="tryon-qty-val" class="px-3.5 font-mono text-sm font-bold">1</span>
+                <button type="button" id="tryon-qty-plus" class="w-8 h-8 rounded-lg hover:bg-white font-bold text-sm">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button type="button" id="add-to-cart-tryon-desktop" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-light-primary text-light-on-primary shadow-sm hover:bg-light-primary-container transition-colors text-sm font-bold">
+              <span class="material-symbols-outlined text-[18px]">add_shopping_cart</span>
+              <span>Agregar al carrito</span>
+            </button>
+            <button type="button" class="open-cart-drawer-btn inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition-colors text-sm font-bold">
+              <span class="material-symbols-outlined text-[18px]">shopping_bag</span>
+              <span>Ver bolsa y pagar</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Selector rápido de las 6 prendas -->
+        <section aria-label="Cambiar prenda" class="rounded-2xl bg-light-surface-container-lowest p-6 shadow-sm border border-light-outline-variant/20 flex flex-col gap-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-base font-bold text-light-on-surface">Elige la prenda a probar</h2>
+            <span class="font-mono text-xs text-light-on-surface-variant">6 prendas</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="garment-grid-desktop">
+            <article tabindex="0" data-name="Columbia Jersey Dama Blanco" data-price="180000" data-img="jerseyblancadama.png" class="garment-pick cursor-pointer rounded-xl bg-light-surface-container-low p-2 ring-2 ring-light-primary flex items-center gap-2.5">
+              <img src="jerseyblancadama.png" alt="Jersey Dama Blanco" class="w-12 h-16 object-contain bg-white rounded-lg shrink-0">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-light-on-surface truncate">Jersey Dama Blanco</p>
+                <p class="font-mono text-xs font-semibold text-light-primary">$180.000</p>
+              </div>
+            </article>
+
+            <article tabindex="0" data-name="Columbia Jersey Dama Rosado" data-price="180000" data-img="jerseyrosadadama.png" class="garment-pick cursor-pointer rounded-xl bg-light-surface-container-low p-2 border border-light-outline-variant/40 flex items-center gap-2.5 hover:bg-light-surface-container">
+              <img src="jerseyrosadadama.png" alt="Jersey Dama Rosado" class="w-12 h-16 object-contain bg-white rounded-lg shrink-0">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-light-on-surface truncate">Jersey Dama Rosado</p>
+                <p class="font-mono text-xs font-semibold text-light-primary">$180.000</p>
+              </div>
+            </article>
+
+            <article tabindex="0" data-name="Columbia Tamiami II Dama Blanca" data-price="250500" data-img="tamiamilargadamablanca.png" class="garment-pick cursor-pointer rounded-xl bg-light-surface-container-low p-2 border border-light-outline-variant/40 flex items-center gap-2.5 hover:bg-light-surface-container">
+              <img src="tamiamilargadamablanca.png" alt="Tamiami II Dama Blanca" class="w-12 h-16 object-contain bg-white rounded-lg shrink-0">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-light-on-surface truncate">Tamiami Dama Blanca</p>
+                <p class="font-mono text-xs font-semibold text-light-primary">$250.000</p>
+              </div>
+            </article>
+
+            <article tabindex="0" data-name="Columbia Jersey Caballero Celeste" data-price="180000" data-img="jerseycelestehombre.png" class="garment-pick cursor-pointer rounded-xl bg-light-surface-container-low p-2 border border-light-outline-variant/40 flex items-center gap-2.5 hover:bg-light-surface-container">
+              <img src="jerseycelestehombre.png" alt="Jersey Caballero Celeste" class="w-12 h-16 object-contain bg-white rounded-lg shrink-0">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-light-on-surface truncate">Jersey Caballero Celeste</p>
+                <p class="font-mono text-xs font-semibold text-light-primary">$180.000</p>
+              </div>
+            </article>
+
+            <article tabindex="0" data-name="Columbia Jersey Caballero Negro" data-price="180000" data-img="jerseynegracaballero.png" class="garment-pick cursor-pointer rounded-xl bg-light-surface-container-low p-2 border border-light-outline-variant/40 flex items-center gap-2.5 hover:bg-light-surface-container">
+              <img src="jerseynegracaballero.png" alt="Jersey Caballero Negro" class="w-12 h-16 object-contain bg-white rounded-lg shrink-0">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-light-on-surface truncate">Jersey Caballero Negro</p>
+                <p class="font-mono text-xs font-semibold text-light-primary">$180.000</p>
+              </div>
+            </article>
+
+            <article tabindex="0" data-name="Columbia Tamiami II Caballero Verde Oliva" data-price="270000" data-img="tamiamilargacaballero.png" class="garment-pick cursor-pointer rounded-xl bg-light-surface-container-low p-2 border border-light-outline-variant/40 flex items-center gap-2.5 hover:bg-light-surface-container">
+              <img src="tamiamilargacaballero.png" alt="Tamiami II Caballero Verde Oliva" class="w-12 h-16 object-contain bg-white rounded-lg shrink-0">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-light-on-surface truncate">Tamiami Verde Oliva</p>
+                <p class="font-mono text-xs font-semibold text-light-primary">$270.000</p>
+              </div>
+            </article>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ==================== PANEL LATERAL DEL CARRITO (WHATSAPP CHECKOUT) ==================== -->
+  <div id="cart-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end">
+    <aside class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col justify-between">
+      <div class="p-5 border-b border-light-outline-variant/40 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="material-symbols-outlined text-light-primary">shopping_bag</span>
+          <h2 class="font-headline text-lg font-extrabold text-light-on-surface">Tu Bolsa GoVane Imports</h2>
+        </div>
+        <button type="button" id="close-cart-drawer-btn" class="w-9 h-9 rounded-full bg-light-surface-container-low hover:bg-light-surface-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+
+      <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 flex flex-col gap-3"></div>
+
+      <div class="p-5 border-t border-light-outline-variant/40 bg-light-surface-container-low flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold text-light-on-surface-variant">Total del pedido</span>
+          <span id="cart-total-display" class="font-mono text-xl font-extrabold text-light-primary">$0</span>
+        </div>
+        <p class="text-xs text-light-on-surface-variant">Al presionar pagar, te llevaremos a nuestro WhatsApp oficial con el resumen de tu pedido listo para enviar.</p>
+        <button type="button" id="checkout-whatsapp-btn" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md transition-colors">
+          <span class="material-symbols-outlined text-[20px]">chat</span>
+          <span>Pagar pedido por WhatsApp</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-unified" class="fixed bottom-6 right-6 z-50 hidden rounded-xl bg-light-inverse-surface text-light-inverse-on-surface px-5 py-3 shadow-lg flex items-center gap-3">
+    <span class="material-symbols-outlined text-[20px] text-light-inverse-primary">check_circle</span>
+    <span id="toast-unified-text" class="text-sm">Listo</span>
+  </div>
+
+  <script>
+    (function () {
+      var WHATSAPP_LINK = 'https://wa.link/xwk7ev';
+      var MAX_QTY = 10;
+      var cart = [];
+
+      var viewCatalog = document.getElementById('view-catalog');
+      var viewTryon = document.getElementById('view-tryon');
+      var selectedSize = 'M';
+      var tryonQty = 1;
+      var activePriceNum = 180000;
+      var beautyMode = true;
+      var cameraActive = false;
+      var isGenerating = false;
+      var activeGarmentFile = 'jerseyblancadama.png';
+
+      var toast = document.getElementById('toast-unified');
+      var toastText = document.getElementById('toast-unified-text');
+      var resultsCount = document.getElementById('results-count-desktop');
+      var activeName = document.getElementById('active-name-desktop');
+      var activePrice = document.getElementById('active-price-desktop');
+      var activeThumb = document.getElementById('active-thumb-desktop');
+      var previewFeed = document.getElementById('preview-feed-desktop');
+      var previewGarmentImg = document.getElementById('preview-garment-img');
+      var videoEl = document.getElementById('webcam-video-desktop');
+      var aiResultImg = document.getElementById('ai-result-img');
+      var framingGuide = document.getElementById('framing-guide');
+      var loadingOverlay = document.getElementById('ai-loading-overlay');
+      var countdownNumber = document.getElementById('countdown-number');
+      var spinnerBox = document.getElementById('spinner-box');
+      var beautyBtn = document.getElementById('beauty-toggle-desktop');
+      var poseStatusText = document.getElementById('pose-status-text');
+      var activateCamLabel = document.getElementById('activate-cam-label');
+      var retryCamBtn = document.getElementById('retry-cam-btn');
+      var downloadAiBtn = document.getElementById('download-ai-btn');
+      var captureBtn = document.getElementById('capture-photo-desktop');
+      var cartBackdrop = document.getElementById('cart-drawer-backdrop');
+      var cartContainer = document.getElementById('cart-items-container');
+      var cartTotalDisplay = document.getElementById('cart-total-display');
+      var toastTimer = null;
+
+      function formatCOP(num) {
+        return '$' + Number(num).toLocaleString('es-CO');
+      }
+
+      function showToast(msg) {
+        toastText.textContent = msg;
+        toast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.add('hidden'); }, 3200);
+      }
+
+      function updateCartUI() {
+        var totalUnits = cart.reduce(function (acc, item) { return acc + item.qty; }, 0);
+        document.querySelectorAll('.cart-badge-sync').forEach(function (el) {
+          el.textContent = String(totalUnits);
+        });
+
+        if (cart.length === 0) {
+          cartContainer.innerHTML = '<div class="text-center py-12 text-light-on-surface-variant text-sm">Tu bolsa está vacía.<br>Agrega prendas desde el catálogo o el probador IA.</div>';
+          cartTotalDisplay.textContent = '$0';
+          return;
+        }
+
+        var grandTotal = 0;
+        cartContainer.innerHTML = cart.map(function (item, idx) {
+          var sub = item.price * item.qty;
+          grandTotal += sub;
+          return (
+            '<div class="flex items-center gap-3 p-3 rounded-xl bg-light-surface-container-low border border-light-outline-variant/30">' +
+              '<img src="' + item.img + '" alt="' + item.name + '" class="w-14 h-16 object-contain bg-white rounded-lg shrink-0">' +
+              '<div class="flex-1 min-w-0">' +
+                '<p class="text-xs font-bold text-light-on-surface truncate">' + item.name + '</p>' +
+                '<p class="text-xs text-light-on-surface-variant">Talla: <strong>' + item.size + '</strong> • ' + formatCOP(item.price) + ' c/u</p>' +
+                '<div class="flex items-center gap-2 mt-1.5">' +
+                  '<button type="button" data-idx="' + idx + '" class="cart-item-dec w-6 h-6 rounded-full bg-white border text-xs font-bold">-</button>' +
+                  '<span class="font-mono text-xs font-bold">' + item.qty + '</span>' +
+                  '<button type="button" data-idx="' + idx + '" class="cart-item-inc w-6 h-6 rounded-full bg-white border text-xs font-bold">+</button>' +
+                  '<span class="ml-auto font-mono text-xs font-bold text-light-primary">' + formatCOP(sub) + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" data-idx="' + idx + '" aria-label="Eliminar" class="cart-item-del text-light-outline hover:text-red-600 p-1">' +
+                '<span class="material-symbols-outlined text-[18px]">delete</span>' +
+              '</button>' +
+            '</div>'
+          );
+        }).join('');
+
+        cartTotalDisplay.textContent = formatCOP(grandTotal);
+
+        cartContainer.querySelectorAll('.cart-item-dec').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var i = Number(b.getAttribute('data-idx'));
+            if (cart[i].qty > 1) cart[i].qty -= 1;
+            else cart.splice(i, 1);
+            updateCartUI();
+          });
+        });
+
+        cartContainer.querySelectorAll('.cart-item-inc').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var i = Number(b.getAttribute('data-idx'));
+            if (cart[i].qty < MAX_QTY) cart[i].qty += 1;
+            else showToast('Máximo ' + MAX_QTY + ' unidades por prenda');
+            updateCartUI();
+          });
+        });
+
+        cartContainer.querySelectorAll('.cart-item-del').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var i = Number(b.getAttribute('data-idx'));
+            cart.splice(i, 1);
+            updateCartUI();
+          });
+        });
+      }
+
+      function addToCart(name, size, price, img, qtyToAdd) {
+        var existing = cart.find(function (item) { return item.name === name && item.size === size; });
+        if (existing) {
+          var newQty = Math.min(MAX_QTY, existing.qty + qtyToAdd);
+          existing.qty = newQty;
+          showToast('Actualizado: ' + newQty + 'x ' + name + ' (Talla ' + size + ')');
+        } else {
+          var finalQty = Math.min(MAX_QTY, Math.max(1, qtyToAdd));
+          cart.push({ name: name, size: size, price: Number(price), img: img, qty: finalQty });
+          showToast('Agregado: ' + finalQty + 'x ' + name + ' (Talla ' + size + ')');
+        }
+        updateCartUI();
+      }
+
+      document.querySelectorAll('.product-card').forEach(function (card) {
+        var minusBtn = card.querySelector('.card-qty-minus');
+        var plusBtn = card.querySelector('.card-qty-plus');
+        var valEl = card.querySelector('.card-qty-val');
+        var qty = 1;
+
+        minusBtn.addEventListener('click', function () {
+          if (qty > 1) { qty -= 1; valEl.textContent = String(qty); }
+        });
+        plusBtn.addEventListener('click', function () {
+          if (qty < MAX_QTY) { qty += 1; valEl.textContent = String(qty); }
+          else showToast('Máximo ' + MAX_QTY + ' unidades por prenda');
+        });
+
+        card.querySelector('.add-cart-btn').addEventListener('click', function () {
+          var name = card.getAttribute('data-garment-name');
+          var price = Number(card.getAttribute('data-garment-price'));
+          var img = card.getAttribute('data-garment-img');
+          var activeSizeEl = card.querySelector('.size-btn.bg-light-primary');
+          var size = activeSizeEl ? activeSizeEl.textContent.trim() : 'M';
+          addToCart(name, size, price, img, qty);
+        });
+      });
+
+      var tryonQtyVal = document.getElementById('tryon-qty-val');
+      document.getElementById('tryon-qty-minus').addEventListener('click', function () {
+        if (tryonQty > 1) { tryonQty -= 1; tryonQtyVal.textContent = String(tryonQty); }
+      });
+      document.getElementById('tryon-qty-plus').addEventListener('click', function () {
+        if (tryonQty < MAX_QTY) { tryonQty += 1; tryonQtyVal.textContent = String(tryonQty); }
+        else showToast('Máximo ' + MAX_QTY + ' unidades por prenda');
+      });
+
+      document.getElementById('add-to-cart-tryon-desktop').addEventListener('click', function () {
+        addToCart(activeName.textContent, selectedSize, activePriceNum, activeGarmentFile, tryonQty);
+      });
+
+      document.querySelectorAll('.open-cart-drawer-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          updateCartUI();
+          cartBackdrop.classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('close-cart-drawer-btn').addEventListener('click', function () {
+        cartBackdrop.classList.add('hidden');
+      });
+
+      cartBackdrop.addEventListener('click', function (e) {
+        if (e.target === cartBackdrop) cartBackdrop.classList.add('hidden');
+      });
+
+      document.getElementById('checkout-whatsapp-btn').addEventListener('click', function () {
+        if (cart.length === 0) {
+          showToast('Agrega al menos una prenda a tu bolsa antes de pagar');
+          return;
+        }
+        var total = 0;
+        var lines = ['Hola GoVane Imports, quiero realizar este pedido:'];
+        cart.forEach(function (item) {
+          var sub = item.price * item.qty;
+          total += sub;
+          lines.push('• ' + item.qty + 'x ' + item.name + ' (Talla ' + item.size + ') = ' + formatCOP(sub));
+        });
+        lines.push('Total a pagar: ' + formatCOP(total));
+        var summary = lines.join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(summary).catch(function () {});
+        }
+        showToast('Resumen copiado • Abriendo WhatsApp...');
+        window.open(WHATSAPP_LINK, '_blank', 'noopener');
+      });
+
+      function setTryonSize(size) {
+        selectedSize = size;
+        document.querySelectorAll('.tryon-size-btn').forEach(function (s) {
+          var isMatch = s.textContent.trim() === size;
+          s.classList.toggle('bg-light-primary', isMatch);
+          s.classList.toggle('text-light-on-primary', isMatch);
+          s.classList.toggle('bg-light-surface-container-low', !isMatch);
+          s.classList.toggle('text-light-on-surface-variant', !isMatch);
+        });
+      }
+
+      function selectGarment(name, priceNum, imgSrc, size) {
+        activeName.textContent = name;
+        activePriceNum = Number(priceNum) || 180000;
+        activePrice.textContent = formatCOP(activePriceNum);
+        tryonQty = 1;
+        tryonQtyVal.textContent = '1';
+        if (imgSrc) {
+          activeGarmentFile = imgSrc;
+          activeThumb.src = imgSrc;
+          if (previewGarmentImg) previewGarmentImg.src = imgSrc;
+        }
+        if (size) setTryonSize(size);
+        document.querySelectorAll('.garment-pick').forEach(function (p) {
+          var match = p.getAttribute('data-name') === name;
+          p.classList.toggle('ring-2', match);
+          p.classList.toggle('ring-light-primary', match);
+          p.classList.toggle('border', !match);
+          p.classList.toggle('border-light-outline-variant/40', !match);
+        });
+      }
+
+      function openTryonView(name, priceNum, imgSrc, size) {
+        if (name) selectGarment(name, priceNum, imgSrc, size || 'M');
+        viewCatalog.classList.add('hidden');
+        viewTryon.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function openCatalogView() {
+        viewTryon.classList.add('hidden');
+        viewCatalog.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.try-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var card = btn.closest('.product-card');
+          var name = card.getAttribute('data-garment-name');
+          var price = card.getAttribute('data-garment-price');
+          var img = card.getAttribute('data-garment-img');
+          var activeSizeEl = card.querySelector('.size-btn.bg-light-primary');
+          var size = activeSizeEl ? activeSizeEl.textContent.trim() : 'M';
+          openTryonView(name, price, img, size);
+        });
+      });
+
+      document.getElementById('open-camera-header').addEventListener('click', function () {
+        openTryonView();
+      });
+
+      document.getElementById('back-to-catalog-btn').addEventListener('click', openCatalogView);
+
+      document.querySelectorAll('.size-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btn.parentElement.querySelectorAll('.size-btn').forEach(function (s) {
+            s.classList.remove('bg-light-primary', 'text-light-on-primary');
+            s.classList.add('bg-light-surface-container-low', 'text-light-on-surface-variant');
+          });
+          btn.classList.remove('bg-light-surface-container-low', 'text-light-on-surface-variant');
+          btn.classList.add('bg-light-primary', 'text-light-on-primary');
+        });
+      });
+
+      var currentFilter = 'todas';
+      var searchInput = document.getElementById('search-desktop');
+      var cards = document.querySelectorAll('.product-card');
+
+      function applyFilters() {
+        var q = (searchInput.value || '').trim().toLowerCase();
+        var visible = 0;
+        cards.forEach(function (card) {
+          var cat = card.getAttribute('data-category') || '';
+          var title = card.getAttribute('data-title') || '';
+          var matchCat = currentFilter === 'todas' || cat.indexOf(currentFilter) !== -1;
+          var matchSearch = !q || title.indexOf(q) !== -1;
+          card.classList.toggle('hidden', !(matchCat && matchSearch));
+          if (matchCat && matchSearch) visible += 1;
+        });
+        resultsCount.textContent = visible + (visible === 1 ? ' prenda' : ' prendas');
+      }
+
+      document.querySelectorAll('.filter-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          currentFilter = chip.getAttribute('data-filter');
+          document.querySelectorAll('.filter-chip').forEach(function (c) {
+            c.setAttribute('aria-pressed', 'false');
+            c.classList.remove('bg-light-primary', 'text-light-on-primary', 'shadow-sm');
+            c.classList.add('bg-light-surface-container-low', 'text-light-on-surface-variant');
+          });
+          chip.setAttribute('aria-pressed', 'true');
+          chip.classList.remove('bg-light-surface-container-low', 'text-light-on-surface-variant');
+          chip.classList.add('bg-light-primary', 'text-light-on-primary', 'shadow-sm');
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener('input', applyFilters);
+
+      document.querySelectorAll('.tryon-size-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { setTryonSize(btn.textContent.trim()); });
+      });
+
+      document.querySelectorAll('.garment-pick').forEach(function (item) {
+        item.addEventListener('click', function () {
+          selectGarment(item.getAttribute('data-name'), item.getAttribute('data-price'), item.getAttribute('data-img'));
+          showToast('Prenda seleccionada: ' + item.getAttribute('data-name'));
+        });
+      });
+
+      beautyBtn.addEventListener('click', function () {
+        beautyMode = !beautyMode;
+        beautyBtn.setAttribute('aria-pressed', String(beautyMode));
+        beautyBtn.querySelector('span:last-child').textContent = beautyMode ? 'Filtro estudio: ON' : 'Filtro estudio: OFF';
+        videoEl.style.filter = beautyMode ? 'brightness(1.06) contrast(0.98) saturate(1.08)' : 'none';
+      });
+
+      function startCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Tu navegador no soporta cámara web');
+          return;
+        }
+        navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1920, min: 1280 }, height: { ideal: 1080, min: 720 } }
+        })
+          .then(function (stream) {
+            videoEl.srcObject = stream;
+            previewFeed.classList.add('hidden');
+            aiResultImg.classList.add('hidden');
+            videoEl.classList.remove('hidden');
+            framingGuide.classList.remove('hidden');
+            retryCamBtn.classList.add('hidden');
+            downloadAiBtn.classList.add('hidden');
+            captureBtn.classList.remove('hidden');
+            cameraActive = true;
+            activateCamLabel.textContent = 'Pausar cámara';
+            poseStatusText.textContent = 'Cámara HD lista • Toma la foto para vestir';
+          })
+          .catch(function () {
+            showToast('Permite el acceso a la cámara en tu navegador');
+          });
+      }
+
+      function stopCamera() {
+        cameraActive = false;
+        if (videoEl.srcObject) {
+          videoEl.srcObject.getTracks().forEach(function (t) { t.stop(); });
+          videoEl.srcObject = null;
+        }
+        videoEl.classList.add('hidden');
+        framingGuide.classList.add('hidden');
+        aiResultImg.classList.add('hidden');
+        previewFeed.classList.remove('hidden');
+        activateCamLabel.textContent = 'Activar cámara';
+        poseStatusText.textContent = 'Motor IDM-VTON HD listo';
+      }
+
+      document.getElementById('activate-cam-desktop').addEventListener('click', function () {
+        if (cameraActive) stopCamera();
+        else startCamera();
+      });
+
+      retryCamBtn.addEventListener('click', function () {
+        aiResultImg.classList.add('hidden');
+        retryCamBtn.classList.add('hidden');
+        downloadAiBtn.classList.add('hidden');
+        captureBtn.classList.remove('hidden');
+        if (cameraActive) {
+          videoEl.classList.remove('hidden');
+          framingGuide.classList.remove('hidden');
+          poseStatusText.textContent = 'Cámara HD lista • Toma la foto para vestir';
+        } else {
+          startCamera();
+        }
+      });
+
+      downloadAiBtn.addEventListener('click', function () {
+        if (!aiResultImg.src) return;
+        var a = document.createElement('a');
+        a.href = aiResultImg.src;
+        a.download = 'govane-ia-' + activeGarmentFile;
+        a.click();
+      });
+
+      captureBtn.addEventListener('click', function () {
+        if (isGenerating) return;
+        if (!cameraActive || videoEl.videoWidth === 0) {
+          showToast('Primero haz clic en "Activar cámara"');
+          startCamera();
+          return;
+        }
+
+        isGenerating = true;
+        loadingOverlay.classList.remove('hidden');
+        countdownNumber.classList.remove('hidden');
+        spinnerBox.classList.add('hidden');
+        countdownNumber.textContent = '2';
+
+        setTimeout(function () { countdownNumber.textContent = '1'; }, 900);
+
+        setTimeout(function () {
+          countdownNumber.classList.add('hidden');
+          spinnerBox.classList.remove('hidden');
+          poseStatusText.textContent = 'Generando prenda HD con IA...';
+
+          var canvas = document.createElement('canvas');
+          canvas.width = videoEl.videoWidth;
+          canvas.height = videoEl.videoHeight;
+          var ctx = canvas.getContext('2d');
+          ctx.translate(canvas.width, 0);
+          ctx.scale(-1, 1);
+          ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+          var photoBase64 = canvas.toDataURL('image/jpeg', 0.99);
+
+          fetch('http://127.0.0.1:5050/api/tryon', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              image: photoBase64,
+              garment: activeGarmentFile,
+              beauty: beautyMode
+            })
+          })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            isGenerating = false;
+            loadingOverlay.classList.add('hidden');
+            if (res.ok && res.result_image) {
+              videoEl.classList.add('hidden');
+              framingGuide.classList.add('hidden');
+              aiResultImg.src = res.result_image;
+              aiResultImg.classList.remove('hidden');
+              captureBtn.classList.add('hidden');
+              retryCamBtn.classList.remove('hidden');
+              downloadAiBtn.classList.remove('hidden');
+              poseStatusText.textContent = '¡Prenda HD generada por IA!';
+              showToast('¡Listo! Así te queda ' + activeName.textContent);
+            } else {
+              poseStatusText.textContent = 'Error al generar imagen';
+              showToast(res.error || 'Error conectando con el servidor IA');
+            }
+          })
+          .catch(function () {
+            isGenerating = false;
+            loadingOverlay.classList.add('hidden');
+            poseStatusText.textContent = 'Servidor Python apagado';
+            showToast('Ejecuta "python3 servidor.py" en la terminal de VS Code');
+          });
+        }, 1800);
+      });
+
+      updateCartUI();
+    })();
+  </script>
+</body>
+</html>
