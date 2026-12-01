@@ -1,0 +1,6 @@
+flask
+flask-cors
+gradio_client
+opencv-python-headless
+numpy
+gunicorn
