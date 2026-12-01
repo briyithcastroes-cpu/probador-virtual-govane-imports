@@ -171,7 +171,7 @@
         </article>
 
         <!-- 3. Columbia Tamiami II Dama Blanca -->
-        <article data-category="dama mangalarga" data-title="columbia tamiami ii dama blanca manga larga" data-garment-name="Columbia Tamiami II Dama Blanca" data-garment-price="250500" data-garment-img="tamiamilargadamablanca.png" class="product-card rounded-2xl bg-light-surface-container-lowest shadow-sm border border-light-outline-variant/20 overflow-hidden flex flex-col justify-between">
+        <article data-category="dama mangalarga" data-title="columbia tamiami ii dama blanca manga larga" data-garment-name="Columbia Tamiami II Dama Blanca" data-garment-price="250000" data-garment-img="tamiamilargadamablanca.png" class="product-card rounded-2xl bg-light-surface-container-lowest shadow-sm border border-light-outline-variant/20 overflow-hidden flex flex-col justify-between">
           <div class="aspect-[3/4] bg-light-surface-container-low relative overflow-hidden flex items-center justify-center p-2">
             <img src="tamiamilargadamablanca.png" alt="Columbia Tamiami II Dama Blanca" class="w-full h-full object-contain">
           </div>
@@ -472,7 +472,7 @@
               </div>
             </article>
 
-            <article tabindex="0" data-name="Columbia Tamiami II Dama Blanca" data-price="250500" data-img="tamiamilargadamablanca.png" class="garment-pick cursor-pointer rounded-xl bg-light-surface-container-low p-2 border border-light-outline-variant/40 flex items-center gap-2.5 hover:bg-light-surface-container">
+            <article tabindex="0" data-name="Columbia Tamiami II Dama Blanca" data-price="250000" data-img="tamiamilargadamablanca.png" class="garment-pick cursor-pointer rounded-xl bg-light-surface-container-low p-2 border border-light-outline-variant/40 flex items-center gap-2.5 hover:bg-light-surface-container">
               <img src="tamiamilargadamablanca.png" alt="Tamiami II Dama Blanca" class="w-12 h-16 object-contain bg-white rounded-lg shrink-0">
               <div class="min-w-0">
                 <p class="text-xs font-bold text-light-on-surface truncate">Tamiami Dama Blanca</p>
@@ -973,7 +973,7 @@
           ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
           var photoBase64 = canvas.toDataURL('image/jpeg', 0.99);
 
-          fetch('http://127.0.0.1:5050/api/tryon', {
+          fetch('/api/tryon', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
