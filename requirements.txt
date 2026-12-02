@@ -4,3 +4,4 @@ gradio_client
 opencv-python-headless
 numpy
 gunicorn
+replicate
