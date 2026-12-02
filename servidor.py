@@ -8,7 +8,6 @@ import numpy as np
 import replicate
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
-from gradio_client import Client, handle_file
 
 app = Flask(__name__, static_folder='.')
 CORS(app)
@@ -175,7 +174,7 @@ def preparar_retrato_hd(frame_bgr, usar_filtro=True):
 
     retrato_768 = cv2.resize(retrato_full, (768, 1024), interpolation=cv2.INTER_AREA)
     ruta = "cliente_captura_768.jpg"
-    cv2.imwrite(ruta, retrato_768, [cv2.IMWRITE_JPEG_QUALITY, 96])
+    cv2.imwrite(ruta, retrato_768, [cv2.IMWRITE_JPEG_QUALITY, 92])
     return ruta, retrato_full
 
 
@@ -210,7 +209,7 @@ def preparar_prenda_estudio(ruta_png):
     ox, oy = (768 - nw) // 2, (1024 - nh) // 2
     lienzo[oy:oy + nh, ox:ox + nw] = prenda_res
 
-    cv2.imwrite(ruta_cache, lienzo, [cv2.IMWRITE_JPEG_QUALITY, 96])
+    cv2.imwrite(ruta_cache, lienzo, [cv2.IMWRITE_JPEG_QUALITY, 92])
     return ruta_cache
 
 
@@ -227,7 +226,7 @@ def ejecutar_vton_replicate(ruta_persona, ruta_prenda, descripcion):
                     "garm_img": f_garm,
                     "garment_des": descripcion,
                     "category": "upper_body",
-                    "steps": 25,
+                    "steps": 16,
                     "seed": 42
                 }
             )
@@ -239,37 +238,6 @@ def ejecutar_vton_replicate(ruta_persona, ruta_prenda, descripcion):
                 return ruta_temp
     except Exception:
         traceback.print_exc()
-    return None
-
-
-def extraer_ruta_resultado(res):
-    if isinstance(res, str):
-        return res
-    if isinstance(res, dict):
-        return res.get("path") or res.get("url") or res.get("image")
-    if isinstance(res, (list, tuple)) and len(res) > 0:
-        return extraer_ruta_resultado(res[0])
-    return None
-
-
-def ejecutar_vton_gratuito(ruta_persona, ruta_prenda, descripcion):
-    try:
-        c1 = Client("yisol/IDM-VTON")
-        r1 = c1.predict(
-            dict={"background": handle_file(ruta_persona), "layers": [], "composite": None},
-            garm_img=handle_file(ruta_prenda),
-            garment_des=descripcion,
-            is_checked=True,
-            is_checked_crop=False,
-            denoise_steps=20,
-            seed=42,
-            api_name="/tryon"
-        )
-        ruta = extraer_ruta_resultado(r1)
-        if ruta and os.path.exists(ruta):
-            return ruta
-    except Exception:
-        pass
     return None
 
 
@@ -307,10 +275,6 @@ def api_tryon():
         ruta_generada = ejecutar_vton_replicate(
             ruta_persona, ruta_prenda, config_prenda["desc"]
         )
-        if not ruta_generada:
-            ruta_generada = ejecutar_vton_gratuito(
-                ruta_persona, ruta_prenda, config_prenda["desc"]
-            )
 
         if ruta_generada and os.path.exists(ruta_generada):
             img_ia = cv2.imread(ruta_generada)
