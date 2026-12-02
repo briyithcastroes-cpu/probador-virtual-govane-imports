@@ -2,8 +2,10 @@ import base64
 import os
 import time
 import traceback
+import urllib.request
 import cv2
 import numpy as np
+import replicate
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
 from gradio_client import Client, handle_file
@@ -13,22 +15,28 @@ CORS(app)
 
 CATALOGO_VTON = {
     "jerseyblancadama.png": {
-        "desc": "crisp bright white long sleeve women Columbia PFG performance fishing shirt, authentic navy blue Columbia logo on chest and vertical COLUMBIA PFG sleeve print, clean hem tucked or neat at waist, natural fabric folds"
+        "category": "upper_body",
+        "desc": "crisp bright white long sleeve women Columbia PFG performance fishing shirt, navy blue Columbia logo on chest and vertical COLUMBIA PFG sleeve print"
     },
     "jerseyrosadadama.png": {
-        "desc": "smooth rose pink long sleeve women Columbia PFG performance fishing shirt, authentic white Columbia logo on chest and vertical white COLUMBIA PFG sleeve print, clean hem at waist, natural fabric folds"
+        "category": "upper_body",
+        "desc": "smooth rose pink long sleeve women Columbia PFG performance fishing shirt, white Columbia logo on chest and vertical white COLUMBIA PFG sleeve print"
     },
     "tamiamilargadamablanca.png": {
-        "desc": "crisp bright white button-down long sleeve women Columbia PFG Tamiami fishing shirt with two front chest pockets and authentic Columbia PFG patch logo above left pocket, clean hem, natural fabric folds"
+        "category": "upper_body",
+        "desc": "crisp bright white button-down long sleeve women Columbia PFG Tamiami fishing shirt with two front chest pockets and Columbia PFG patch logo"
     },
     "jerseycelestehombre.png": {
-        "desc": "smooth light aqua blue long sleeve men Columbia PFG performance fishing shirt, authentic white Columbia logo on chest and vertical white COLUMBIA PFG sleeve print, clean hem, natural fabric folds"
+        "category": "upper_body",
+        "desc": "smooth light aqua blue long sleeve men Columbia PFG performance fishing shirt, white Columbia logo on chest and vertical white COLUMBIA PFG sleeve print"
     },
     "jerseynegracaballero.png": {
-        "desc": "smooth jet black long sleeve men Columbia PFG performance fishing shirt, authentic white Columbia logo on chest and vertical white COLUMBIA PFG sleeve print, clean hem, natural fabric folds"
+        "category": "upper_body",
+        "desc": "smooth jet black long sleeve men Columbia PFG performance fishing shirt, white Columbia logo on chest and vertical white COLUMBIA PFG sleeve print"
     },
     "tamiamilargacaballero.png": {
-        "desc": "crisp olive green button-down long sleeve men Columbia PFG Tamiami fishing shirt with two front chest pockets and authentic Columbia PFG patch logo above left pocket, clean hem, natural fabric folds"
+        "category": "upper_body",
+        "desc": "crisp olive green button-down long sleeve men Columbia PFG Tamiami fishing shirt with two front chest pockets and Columbia PFG patch logo"
     }
 }
 
@@ -114,7 +122,7 @@ def ajuste_anatomico_respaldo_instantaneo(retrato_full_bgr, ruta_png):
         return resultado
 
     h_orig, w_orig = prenda.shape[:2]
-    prenda = prenda[int(h_orig * 0.19):int(h_orig * 0.80), int(w_orig * 0.08):int(w_orig * 0.92)]
+    prenda = prenda[int(h_orig * 0.28):int(h_orig * 0.78), int(w_orig * 0.14):int(w_orig * 0.86)]
 
     if len(prenda.shape) == 3 and prenda.shape[2] == 4:
         coords = cv2.findNonZero(prenda[:, :, 3])
@@ -124,14 +132,14 @@ def ajuste_anatomico_respaldo_instantaneo(retrato_full_bgr, ruta_png):
     else:
         return resultado
 
-    ancho_torso = max(int(fw * 3.15), int(w * 0.62))
-    ancho_torso = min(int(w * 0.92), ancho_torso)
+    ancho_torso = max(int(fw * 2.55), int(w * 0.50))
+    ancho_torso = min(int(w * 0.84), ancho_torso)
     escala = ancho_torso / prenda.shape[1]
     alto_torso = int(prenda.shape[0] * escala)
 
     prenda_res = cv2.resize(prenda, (ancho_torso, alto_torso), interpolation=cv2.INTER_LANCZOS4)
     x1 = max(0, min(w - ancho_torso, cx - ancho_torso // 2))
-    y1 = max(0, min(h - 100, cy + int(fh * 0.58)))
+    y1 = max(0, min(h - 100, cy + int(fh * 0.68)))
 
     h_disp = min(alto_torso, h - y1)
     w_disp = min(ancho_torso, w - x1)
@@ -140,7 +148,7 @@ def ajuste_anatomico_respaldo_instantaneo(retrato_full_bgr, ruta_png):
 
     recorte_prenda = prenda_res[:h_disp, :w_disp]
     alpha = (recorte_prenda[:, :, 3:4].astype(np.float32) / 255.0)
-    alpha = cv2.GaussianBlur(alpha, (9, 9), 2)
+    alpha = cv2.GaussianBlur(alpha, (15, 15), 4)
     if len(alpha.shape) == 2:
         alpha = alpha[:, :, np.newaxis]
 
@@ -149,7 +157,7 @@ def ajuste_anatomico_respaldo_instantaneo(retrato_full_bgr, ruta_png):
 
     brillo_roi = np.mean(roi)
     brillo_prenda = max(1.0, np.mean(bgr_prenda))
-    factor_luz = np.clip(brillo_roi / brillo_prenda, 0.82, 1.15)
+    factor_luz = np.clip(brillo_roi / brillo_prenda, 0.85, 1.12)
     bgr_prenda = np.clip(bgr_prenda * factor_luz, 0, 255)
 
     mezcla = alpha * bgr_prenda + (1.0 - alpha) * roi
@@ -181,7 +189,7 @@ def preparar_prenda_estudio(ruta_png):
         return ruta_png
 
     h_orig, w_orig = img.shape[:2]
-    img = img[int(h_orig * 0.21):int(h_orig * 0.76), int(w_orig * 0.12):int(w_orig * 0.88)]
+    img = img[int(h_orig * 0.28):int(h_orig * 0.78), int(w_orig * 0.14):int(w_orig * 0.86)]
 
     if len(img.shape) == 3 and img.shape[2] == 4:
         coords = cv2.findNonZero(img[:, :, 3])
@@ -204,6 +212,34 @@ def preparar_prenda_estudio(ruta_png):
 
     cv2.imwrite(ruta_cache, lienzo, [cv2.IMWRITE_JPEG_QUALITY, 96])
     return ruta_cache
+
+
+def ejecutar_vton_replicate(ruta_persona, ruta_prenda, descripcion):
+    token = os.environ.get("REPLICATE_API_TOKEN", "").strip()
+    if not token:
+        return None
+    try:
+        with open(ruta_persona, "rb") as f_pers, open(ruta_prenda, "rb") as f_garm:
+            output = replicate.run(
+                "cuuupid/idm-vton:0513734a452173b8173e907e3a59d19a36266e55b48528559432bd21c7d7e985",
+                input={
+                    "human_img": f_pers,
+                    "garm_img": f_garm,
+                    "garment_des": descripcion,
+                    "category": "upper_body",
+                    "steps": 25,
+                    "seed": 42
+                }
+            )
+        url_res = str(output[0]) if isinstance(output, list) else str(output)
+        if url_res.startswith("http"):
+            ruta_temp = f"rep_out_{int(time.time())}.jpg"
+            urllib.request.urlretrieve(url_res, ruta_temp)
+            if os.path.exists(ruta_temp):
+                return ruta_temp
+    except Exception:
+        traceback.print_exc()
+    return None
 
 
 def extraer_ruta_resultado(res):
@@ -234,39 +270,6 @@ def ejecutar_vton_gratuito(ruta_persona, ruta_prenda, descripcion):
             return ruta
     except Exception:
         pass
-
-    try:
-        c2 = Client("Kwai-Kolors/Kolors-Virtual-Try-On")
-        r2 = c2.predict(
-            person_img=handle_file(ruta_persona),
-            garment_img=handle_file(ruta_prenda),
-            seed=42,
-            randomize_seed=False,
-            api_name="/tryon"
-        )
-        ruta = extraer_ruta_resultado(r2)
-        if ruta and os.path.exists(ruta):
-            return ruta
-    except Exception:
-        pass
-
-    try:
-        c3 = Client("levihsu/OOTDiffusion")
-        r3 = c3.predict(
-            vton_img=handle_file(ruta_persona),
-            garm_img=handle_file(ruta_prenda),
-            n_samples=1,
-            n_steps=20,
-            image_scale=2.0,
-            seed=42,
-            api_name="/process_hd"
-        )
-        ruta = extraer_ruta_resultado(r3)
-        if ruta and os.path.exists(ruta):
-            return ruta
-    except Exception:
-        pass
-
     return None
 
 
@@ -301,9 +304,13 @@ def api_tryon():
             "desc": "authentic Columbia PFG outdoor shirt with clean hem and natural fabric folds"
         })
 
-        ruta_generada = ejecutar_vton_gratuito(
+        ruta_generada = ejecutar_vton_replicate(
             ruta_persona, ruta_prenda, config_prenda["desc"]
         )
+        if not ruta_generada:
+            ruta_generada = ejecutar_vton_gratuito(
+                ruta_persona, ruta_prenda, config_prenda["desc"]
+            )
 
         if ruta_generada and os.path.exists(ruta_generada):
             img_ia = cv2.imread(ruta_generada)
