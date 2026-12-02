@@ -117,4 +117,217 @@ def ajuste_anatomico_respaldo_instantaneo(retrato_full_bgr, ruta_png):
     prenda = prenda[int(h_orig * 0.19):int(h_orig * 0.80), int(w_orig * 0.08):int(w_orig * 0.92)]
 
     if len(prenda.shape) == 3 and prenda.shape[2] == 4:
-        coords = cv2.findNonZero(
+        coords = cv2.findNonZero(prenda[:, :, 3])
+        if coords is not None:
+            xc, yc, wc, hc = cv2.boundingRect(coords)
+            prenda = prenda[yc:yc + hc, xc:xc + wc]
+    else:
+        return resultado
+
+    ancho_torso = max(int(fw * 3.15), int(w * 0.62))
+    ancho_torso = min(int(w * 0.92), ancho_torso)
+    escala = ancho_torso / prenda.shape[1]
+    alto_torso = int(prenda.shape[0] * escala)
+
+    prenda_res = cv2.resize(prenda, (ancho_torso, alto_torso), interpolation=cv2.INTER_LANCZOS4)
+    x1 = max(0, min(w - ancho_torso, cx - ancho_torso // 2))
+    y1 = max(0, min(h - 100, cy + int(fh * 0.58)))
+
+    h_disp = min(alto_torso, h - y1)
+    w_disp = min(ancho_torso, w - x1)
+    if h_disp <= 20 or w_disp <= 20:
+        return resultado
+
+    recorte_prenda = prenda_res[:h_disp, :w_disp]
+    alpha = (recorte_prenda[:, :, 3:4].astype(np.float32) / 255.0)
+    alpha = cv2.GaussianBlur(alpha, (9, 9), 2)
+    if len(alpha.shape) == 2:
+        alpha = alpha[:, :, np.newaxis]
+
+    bgr_prenda = recorte_prenda[:, :, :3].astype(np.float32)
+    roi = resultado[y1:y1 + h_disp, x1:x1 + w_disp].astype(np.float32)
+
+    brillo_roi = np.mean(roi)
+    brillo_prenda = max(1.0, np.mean(bgr_prenda))
+    factor_luz = np.clip(brillo_roi / brillo_prenda, 0.82, 1.15)
+    bgr_prenda = np.clip(bgr_prenda * factor_luz, 0, 255)
+
+    mezcla = alpha * bgr_prenda + (1.0 - alpha) * roi
+    resultado[y1:y1 + h_disp, x1:x1 + w_disp] = np.clip(mezcla, 0, 255).astype(np.uint8)
+    return restaurar_rostro_y_cabello(resultado, retrato_full_bgr)
+
+
+def preparar_retrato_hd(frame_bgr, usar_filtro=True):
+    h, w = frame_bgr.shape[:2]
+    ancho_objetivo = int(h * 0.75)
+    x_inicio = max(0, (w - ancho_objetivo) // 2)
+    recorte = frame_bgr[:, x_inicio:x_inicio + ancho_objetivo]
+    retrato_full = cv2.resize(recorte, (1152, 1536), interpolation=cv2.INTER_LANCZOS4)
+    retrato_full = iluminar_y_embellecer_rapido(retrato_full) if usar_filtro else retrato_full
+
+    retrato_768 = cv2.resize(retrato_full, (768, 1024), interpolation=cv2.INTER_AREA)
+    ruta = "cliente_captura_768.jpg"
+    cv2.imwrite(ruta, retrato_768, [cv2.IMWRITE_JPEG_QUALITY, 96])
+    return ruta, retrato_full
+
+
+def preparar_prenda_estudio(ruta_png):
+    ruta_cache = f"cache_clean_{ruta_png}.jpg"
+    if os.path.exists(ruta_cache):
+        return ruta_cache
+
+    img = cv2.imread(ruta_png, cv2.IMREAD_UNCHANGED)
+    if img is None:
+        return ruta_png
+
+    h_orig, w_orig = img.shape[:2]
+    img = img[int(h_orig * 0.21):int(h_orig * 0.76), int(w_orig * 0.12):int(w_orig * 0.88)]
+
+    if len(img.shape) == 3 and img.shape[2] == 4:
+        coords = cv2.findNonZero(img[:, :, 3])
+        if coords is not None:
+            xc, yc, wc, hc = cv2.boundingRect(coords)
+            img = img[yc:yc + hc, xc:xc + wc]
+        alpha = img[:, :, 3:4] / 255.0
+        bgr = img[:, :, :3].astype(np.float32)
+        combinada = (alpha * bgr + (1.0 - alpha) * 255.0).astype(np.uint8)
+    else:
+        combinada = img
+
+    lienzo = np.ones((1024, 768, 3), dtype=np.uint8) * 255
+    hp, wp = combinada.shape[:2]
+    escala = min(700 / wp, 900 / hp)
+    nw, nh = int(wp * escala), int(hp * escala)
+    prenda_res = cv2.resize(combinada, (nw, nh), interpolation=cv2.INTER_LANCZOS4)
+    ox, oy = (768 - nw) // 2, (1024 - nh) // 2
+    lienzo[oy:oy + nh, ox:ox + nw] = prenda_res
+
+    cv2.imwrite(ruta_cache, lienzo, [cv2.IMWRITE_JPEG_QUALITY, 96])
+    return ruta_cache
+
+
+def extraer_ruta_resultado(res):
+    if isinstance(res, str):
+        return res
+    if isinstance(res, dict):
+        return res.get("path") or res.get("url") or res.get("image")
+    if isinstance(res, (list, tuple)) and len(res) > 0:
+        return extraer_ruta_resultado(res[0])
+    return None
+
+
+def ejecutar_vton_gratuito(ruta_persona, ruta_prenda, descripcion):
+    try:
+        c1 = Client("yisol/IDM-VTON")
+        r1 = c1.predict(
+            dict={"background": handle_file(ruta_persona), "layers": [], "composite": None},
+            garm_img=handle_file(ruta_prenda),
+            garment_des=descripcion,
+            is_checked=True,
+            is_checked_crop=False,
+            denoise_steps=20,
+            seed=42,
+            api_name="/tryon"
+        )
+        ruta = extraer_ruta_resultado(r1)
+        if ruta and os.path.exists(ruta):
+            return ruta
+    except Exception:
+        pass
+
+    try:
+        c2 = Client("Kwai-Kolors/Kolors-Virtual-Try-On")
+        r2 = c2.predict(
+            person_img=handle_file(ruta_persona),
+            garment_img=handle_file(ruta_prenda),
+            seed=42,
+            randomize_seed=False,
+            api_name="/tryon"
+        )
+        ruta = extraer_ruta_resultado(r2)
+        if ruta and os.path.exists(ruta):
+            return ruta
+    except Exception:
+        pass
+
+    try:
+        c3 = Client("levihsu/OOTDiffusion")
+        r3 = c3.predict(
+            vton_img=handle_file(ruta_persona),
+            garm_img=handle_file(ruta_prenda),
+            n_samples=1,
+            n_steps=20,
+            image_scale=2.0,
+            seed=42,
+            api_name="/process_hd"
+        )
+        ruta = extraer_ruta_resultado(r3)
+        if ruta and os.path.exists(ruta):
+            return ruta
+    except Exception:
+        pass
+
+    return None
+
+
+@app.route('/')
+def index():
+    return send_from_directory('.', 'index.html')
+
+
+@app.route('/<path:filename>')
+def static_files(filename):
+    return send_from_directory('.', filename)
+
+
+@app.route('/api/tryon', methods=['POST'])
+def api_tryon():
+    try:
+        data = request.get_json()
+        img_b64 = data.get('image', '')
+        garment_file = data.get('garment', 'jerseyblancadama.png')
+        beauty = data.get('beauty', True)
+
+        if not os.path.exists(garment_file):
+            return jsonify({"ok": False, "error": f"No se encontró {garment_file}"}), 400
+
+        header, encoded = img_b64.split(',', 1) if ',' in img_b64 else ('', img_b64)
+        img_bytes = base64.b64decode(encoded)
+        frame_bgr = cv2.imdecode(np.frombuffer(img_bytes, np.uint8), cv2.IMREAD_COLOR)
+
+        ruta_persona, retrato_original_full = preparar_retrato_hd(frame_bgr, usar_filtro=beauty)
+        ruta_prenda = preparar_prenda_estudio(garment_file)
+        config_prenda = CATALOGO_VTON.get(garment_file, {
+            "desc": "authentic Columbia PFG outdoor shirt with clean hem and natural fabric folds"
+        })
+
+        ruta_generada = ejecutar_vton_gratuito(
+            ruta_persona, ruta_prenda, config_prenda["desc"]
+        )
+
+        if ruta_generada and os.path.exists(ruta_generada):
+            img_ia = cv2.imread(ruta_generada)
+            if img_ia is not None:
+                img_final = mejorar_resolucion_sin_pixelado(img_ia)
+                img_final = restaurar_rostro_y_cabello(img_final, retrato_original_full)
+            else:
+                img_final = ajuste_anatomico_respaldo_instantaneo(retrato_original_full, garment_file)
+        else:
+            img_final = ajuste_anatomico_respaldo_instantaneo(retrato_original_full, garment_file)
+
+        nombre_salida = f"resultado_vton_{int(time.time())}.png"
+        cv2.imwrite(nombre_salida, img_final)
+
+        _, buffer = cv2.imencode('.jpg', img_final, [cv2.IMWRITE_JPEG_QUALITY, 95])
+        res_b64 = "data:image/jpeg;base64," + base64.b64encode(buffer).decode('utf-8')
+
+        return jsonify({"ok": True, "result_image": res_b64})
+    except Exception as ex:
+        traceback.print_exc()
+        return jsonify({"ok": False, "error": f"Error interno: {str(ex)[:90]}"}), 500
+
+
+if __name__ == '__main__':
+    port = int(os.environ.get('PORT', 5050))
+    print(f"Servidor GoVane Imports VTON HD activo en http://127.0.0.1:{port}")
+    app.run(host='0.0.0.0', port=port, debug=False)
